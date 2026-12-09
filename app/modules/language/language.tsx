@@ -162,7 +162,11 @@ const LanguageContext = createContext<{
 } | null>(null);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const language = useSyncExternalStore(subscribeToLanguage, getStoredLanguage, () => "EN");
+  const language = useSyncExternalStore<Language>(
+    subscribeToLanguage,
+    getStoredLanguage,
+    () => "EN",
+  );
 
   useEffect(() => {
     document.documentElement.lang = htmlLanguages[language];
