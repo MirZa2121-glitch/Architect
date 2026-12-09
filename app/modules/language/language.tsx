@@ -142,6 +142,8 @@ const htmlLanguages: Record<Language, string> = {
 const languageEvent = "architect-language-change";
 
 function subscribeToLanguage(onChange: () => void) {
+  if (typeof window === "undefined") return () => {};
+
   window.addEventListener(languageEvent, onChange);
   window.addEventListener("storage", onChange);
   return () => {
@@ -151,8 +153,14 @@ function subscribeToLanguage(onChange: () => void) {
 }
 
 function getStoredLanguage(): Language {
+  if (typeof window === "undefined") return "EN";
+
   const saved = localStorage.getItem("architect-language");
   return languages.find(({ code }) => code === saved)?.code ?? "EN";
+}
+
+function getServerLanguage(): Language {
+  return "EN";
 }
 
 const LanguageContext = createContext<{
@@ -162,10 +170,10 @@ const LanguageContext = createContext<{
 } | null>(null);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const language = useSyncExternalStore<Language>(
+  const language: Language = useSyncExternalStore<Language>(
     subscribeToLanguage,
     getStoredLanguage,
-    () => "EN",
+    getServerLanguage,
   );
 
   useEffect(() => {
@@ -173,6 +181,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, [language]);
 
   const setLanguage = (nextLanguage: Language) => {
+    if (typeof window === "undefined") return;
+
     localStorage.setItem("architect-language", nextLanguage);
     window.dispatchEvent(new Event(languageEvent));
   };
