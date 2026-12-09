@@ -152,14 +152,13 @@ function subscribeToLanguage(onChange: () => void) {
   };
 }
 
-function getStoredLanguage(): Language {
+function getStoredLanguage(): string {
   if (typeof window === "undefined") return "EN";
 
-  const saved = localStorage.getItem("architect-language");
-  return languages.find(({ code }) => code === saved)?.code ?? "EN";
+  return localStorage.getItem("architect-language") ?? "EN";
 }
 
-function getServerLanguage(): Language {
+function getServerLanguage(): string {
   return "EN";
 }
 
@@ -170,11 +169,13 @@ const LanguageContext = createContext<{
 } | null>(null);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const language: Language = useSyncExternalStore<Language>(
+  const savedLanguage: string = useSyncExternalStore<string>(
     subscribeToLanguage,
     getStoredLanguage,
     getServerLanguage,
   );
+  const language: Language =
+    languages.find(({ code }) => code === savedLanguage)?.code ?? "EN";
 
   useEffect(() => {
     document.documentElement.lang = htmlLanguages[language];
